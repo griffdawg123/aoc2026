@@ -1,0 +1,38 @@
+---
+- name: "Day 1 solution"
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: "Slurp input file"
+      ansible.builtin.slurp:
+        src: "test.txt"
+      register: file
+
+    - name: "Format file contents"
+      ansible.builtin.set_fact:
+        file_contents: "{{ file.content | b64decode | split('\n') | list }}"
+
+
+    - name: "Count number of appeances of each number"
+      ansible.builtin.set_fact:
+        number_counts: "{{ file_contents | select() | map('int') | count_occurrences }}"
+
+    - name: "Sort by number of appearances"
+      ansible.builtin.set_fact:
+        sorted_counts: "{{ number_counts | dict2items | sort(attribute='value', reverse=false) }}"
+
+    - name: "Take top three items"
+      ansible.builtin.set_fact:
+        top_three: "{{ sorted_counts[:3] }}"
+
+    - name: "Get top keys"
+      ansible.builtin.set_fact:
+        top_keys: "{{ top_three | map(attribute='key') | list }}"
+
+    - name: "Multiply top keys"
+      ansible.builtin.set_fact:
+        result: "{{ top_keys | map('int') | multiply }}"
+
+    - name: "Print the result"
+      ansible.builtin.debug:
+        msg: "The product of the top three numbers is {{ result }}"

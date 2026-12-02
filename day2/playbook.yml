@@ -6,10 +6,39 @@
   hosts: localhost
   gather_facts: false
   tasks:
+
+
+    # - name: "Format file contents"
+    #   ansible.builtin.set_fact:
+    #     file_contents: "{{ file.content | b64decode | split('\n') | list }}"
+
     - name: "Set program"
       ansible.builtin.set_fact:
-        program: "roygbv"
-        colour_map: {
-          "r": 0,
+        input_program: '{{ "roygbv" | list | default([]) }}'
+        colour_map:
+          "r": 0
           "o": 1
-        }
+          "y": 2
+          "g": 3
+          "b": 4
+          "v": 5
+        position: 0
+
+    - name: "Debug vars"
+      ansible.builtin.debug:
+        msg: "{{ input_program }}, {{ colour_map }}, {{ position | string }}"
+
+    - name: "Loop over program"
+      block:
+        - name: "Set position"
+          ansible.builtin.set_fact:
+            position: "{{ position + (position % 6 - colour_map[item] % 6) % 6 }}"
+
+        - name: "Debug position"
+          ansible.builtin.debug:
+            msg: "{{ position }}"
+      loop: "{{ input_program }}"
+
+    - name: "Output position"
+      ansible.builtin.debug:
+        msg: "{{ position }}"

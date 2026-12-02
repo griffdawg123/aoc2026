@@ -1,0 +1,15 @@
+## Planning
+# roygbv is 6 chars long so each R has position % 6 = 0
+# If I'm on r, I need to move 6 positions to the next one (0, y, g, b, v, r)
+# If I'm on o, I move 5. o is pos % 6 = 1. so I need to move 6 - pos % 6.
+- name: "Day 2"
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: "Set program"
+      ansible.builtin.set_fact:
+        program: "roygbv"
+        colour_map: {
+          "r": 0,
+          "o": 1
+        }

@@ -5,7 +5,7 @@
   tasks:
     - name: "Get task input"
       ansible.builtin.slurp:
-        src: "test.txt"
+        src: "input.txt"
       register: task_input
 
     - name: "Decode task input"

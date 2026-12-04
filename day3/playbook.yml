@@ -1,0 +1,33 @@
+---
+- name: "Day 3"
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: "Get task input"
+      ansible.builtin.slurp:
+        src: "test.txt"
+      register: task_input
+
+    - name: "Decode task input"
+      set_fact:
+        decoded_input: "{{ (task_input.content | b64decode).splitlines() | map('list') | list }}"
+
+
+    - name: "Find squares"
+      square_finder:
+        matrix: "{{ decoded_input }}"
+      register: result
+
+    - name: "Print result"
+      debug:
+        var: result
+
+# byte addition?
+# 100001
+# 000000
+# 000000
+# 000000
+# 000000
+# 100001
+#
+# For each cell in the grid, continue until we find a cell in the same row. When we get to the end of the row, we go down the column as well. When we hit a tree, we find the distance between our test tree and the new one. Then we search for the other two corners.

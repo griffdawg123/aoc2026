@@ -12,9 +12,14 @@
     #   ansible.builtin.set_fact:
     #     file_contents: "{{ file.content | b64decode | split('\n') | list }}"
 
+    - name: "Slurp input file"
+      ansible.builtin.slurp:
+        src: "input.txt"
+      register: file
+
     - name: "Set program"
       ansible.builtin.set_fact:
-        input_program: '{{ "roygbv" | list | default([]) }}'
+        input_program: '{{ file.content | b64decode | list | default([]) | select() }}'
         colour_map:
           "r": 0
           "o": 1
@@ -24,20 +29,36 @@
           "v": 5
         position: 0
 
+    - name: "Set sorted map"
+      ansible.builtin.set_fact:
+        sorted_map: "{{ colour_map }}"
+
+    - name: "Modify distance colour map"
+      ansible.builtin.set_fact:
+        sorted_map: "{{ sorted_map | combine({item: ((sorted_map[item] - 1) % 6) + 1}) }}"
+      loop: "{{ sorted_map.keys() | list }}"
+
+    - name: "Sort program by colour"
+      ansible.builtin.set_fact:
+        sorted_program: >-
+          {{ input_program[:-1]
+          | zip(input_program | map('extract', sorted_map))
+          | sort(attribute=1, reverse=true)
+          | map(attribute=0) | list
+          }}
+
     - name: "Debug vars"
       ansible.builtin.debug:
         msg: "{{ input_program }}, {{ colour_map }}, {{ position | string }}"
 
-    - name: "Loop over program"
-      block:
-        - name: "Set position"
-          ansible.builtin.set_fact:
-            position: "{{ position + (position % 6 - colour_map[item] % 6) % 6 }}"
+    - name: "Set position"
+      ansible.builtin.set_fact:
+        position: "{{ position + ((colour_map[item] - position - 1) % 6) + 1 }}"
+      loop: "{{ sorted_program }}"
 
-        - name: "Debug position"
-          ansible.builtin.debug:
-            msg: "{{ position }}"
-      loop: "{{ input_program }}"
+    - name: "Debug position"
+      ansible.builtin.debug:
+        msg: "{{ position }}"
 
     - name: "Output position"
       ansible.builtin.debug:
